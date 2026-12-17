@@ -1,0 +1,23 @@
+- hosts: digital_ocean
+  become: true
+  tasks:
+    - name: Create admin user
+      ansible.builtin.user:
+        name: simptum
+        groups: wheel
+        append: true
+        shell: /bin/bash
+        home: /home/simptum
+
+    - name: Install SSH key
+      ansible.posix.authorized_key:
+        user: simptum
+        key: "{{ lookup('file', '../files/simptum.pub') }}"
+        exclusive: true
+
+    - name: Sudo rule for simptum
+      ansible.builtin.copy:
+        dest: /etc/sudoers.d/simptum
+        content: "simptum ALL=(ALL) NOPASSWD: ALL\n"
+        mode: "0440"
+        validate: visudo -cf %s
