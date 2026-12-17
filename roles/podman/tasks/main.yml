@@ -1,0 +1,28 @@
+---
+- name: Install podman packages
+  become: true
+  ansible.builtin.dnf:
+    name:
+      - podman
+      - podman-compose
+    state: latest
+
+- name: Stage all files
+  ansible.posix.synchronize:
+    src: rootfs/
+    dest: "{{ ansible_env.HOME }}/.cache/rootfs-stage/"
+    archive: false
+    recursive: true
+    checksum: true
+    delete: true
+
+- name: Install rootfs
+  become: true
+  ansible.posix.synchronize:
+    src: "{{ ansible_env.HOME }}/.cache/rootfs-stage/"
+    dest: /
+    archive: false
+    recursive: true
+    links: true
+    checksum: true
+  delegate_to: "{{ inventory_hostname }}"
