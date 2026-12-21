@@ -1,4 +1,5 @@
 # ansible/roles/podman/etc/subgid
 #1000000-1065536
 simptum:1000000:65536
-
+#2000000-2065536
+podman:2000000:65536
