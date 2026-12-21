@@ -1,0 +1,75 @@
+---
+- name: Install rocky base packages
+  become: true
+  ansible.builtin.dnf:
+    name:
+      # base
+      - curl
+      - jq
+      - rsync
+      - tar
+      - unzip
+      - wget
+      - zip
+      # user
+      - zsh
+      # sa
+      #- autofs
+      - dnf-automatic
+      - iotop
+      - iproute
+      - lsof
+      - nc
+      - nethogs
+      #- smartmontools
+      - traceroute
+      # devel
+      - gcc
+      - git
+      - python3.12
+    state: latest
+
+- name: Stage all files
+  ansible.posix.synchronize:
+    src: rootfs/
+    dest: "{{ ansible_env.HOME }}/.cache/rootfs-stage/"
+    archive: false
+    links: true
+    recursive: true
+    checksum: true
+    delete: true
+
+- name: Install rootfs
+  become: true
+  ansible.posix.synchronize:
+    src: "{{ ansible_env.HOME }}/.cache/rootfs-stage/"
+    dest: /
+    archive: false
+    recursive: true
+    links: true
+    checksum: true
+    delete: false
+  delegate_to: "{{ inventory_hostname }}"
+
+- name: Enable + start chronyd
+  become: true
+  ansible.builtin.systemd_service:
+    enabled: true
+    state: started
+    name: chronyd
+
+- name: Enable NTP and set timezone to PST
+  become: true
+  ansible.builtin.script: files/ntp
+  register: ntp_output
+  changed_when: ntp_output.rc == 2
+  failed_when: ntp_output.rc not in [0, 2]
+
+
+- name: Enable + start dnf-automatic timer
+  become: true
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+    enabled: true
+    state: started
+    name: dnf-automatic-install.timer

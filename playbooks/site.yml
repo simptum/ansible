@@ -1,4 +1,10 @@
 ---
+- name: Configure rocky hosts
+  hosts: rocky
+  tags: rocky
+  roles:
+    - rocky
+
 - name: Configure podman hosts
   hosts: podman
   tags: podman

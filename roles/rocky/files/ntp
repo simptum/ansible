@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# roles/rocky/etc/ansible-scripts/ntp
+
+changed=0
+
+if timedatectl show | grep -q "NTP=yes"; then
+    :
+else
+    if ! timedatectl set-ntp true; then
+        echo "Failed to enable NTP"
+        changed=1
+    fi
+    changed=2
+fi
+
+if timedatectl show | grep -q "Timezone=America/Los_Angeles"; then
+    :
+else
+    if ! timedatectl set-timezone America/Los_Angeles; then
+        echo "Failed to set timezone to America/Los_Angeles"
+        changed=1
+    fi
+    changed=2
+fi
+
+((changed == 0)) && echo "No changes made."
+exit "$changed"
